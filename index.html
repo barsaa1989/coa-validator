@@ -1,0 +1,654 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>COA Validator - Deployment Version</title><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><style>@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap');:root{
+  --bg:#0d0f14;--surface:#161920;--border:#252a35;
+  --accent:#00d4aa;--ok:#00d4aa;--err:#ff4757;--diff:#ff6b35;
+  --warn:#f5a623;--text:#e8eaf0;--muted:#5a6072;--panel:#1a1e28;
+}
+*{box-sizing:border-box;margin:0;padding:0;}body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;line-height:1.6;min-height:100vh;}.header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:12px;}.hicon{width:34px;height:34px;background:var(--accent);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;}.header h1{font-size:15px;font-weight:600;}.header p{color:var(--muted);font-size:11px;}.badge{margin-left:auto;background:rgba(0,212,170,.15);color:var(--accent);border:1px solid rgba(0,212,170,.3);padding:3px 10px;border-radius:100px;font-size:10px;font-family:'IBM Plex Mono',monospace;}.main{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 62px);}.sidebar{background:var(--surface);border-right:1px solid var(--border);padding:16px;overflow-y:auto;}.content{padding:16px;overflow-y:auto;}/* API Config Section */.api-config{background:rgba(0,212,170,0.05);border:1px solid rgba(0,212,170,0.2);border-radius:8px;padding:12px;margin-bottom:20px;}.api-config h3{font-size:11px;color:var(--accent);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;}/* Upload */.upload-zone{position:relative;border:2px dashed var(--border);border-radius:10px;padding:20px 14px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:12px;}.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(0,212,170,0.04);}.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}.uz-icon{font-size:24px;margin-bottom:5px;}.uz-title{font-size:13px;font-weight:600;margin-bottom:2px;}.uz-sub{font-size:11px;color:var(--muted);}/* Progress */.prog{display:none;margin-bottom:12px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:11px 13px;}.prog.show{display:block;}.prog-top{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px;}.prog-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:5px;}.prog-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .4s;width:0%;}.prog-msg{font-size:11px;}.prog-msg.ok{color:var(--accent);}  .prog-msg.er{color:var(--err);word-break:break-all;}.slabel{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:16px;}.slabel:first-of-type{margin-top:0;}.fgroup{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:7px;}.frow{display:grid;grid-template-columns:1fr 82px;gap:5px;align-items:center;margin-bottom:5px;}.frow:last-child{margin-bottom:0;}.flabel{font-size:11.5px;color:#9aa3b5;}input[type="number"],input[type="text"],input[type="password"]{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 7px;border-radius:5px;font-family:'IBM Plex Mono',monospace;font-size:12px;width:100%;text-align:right;transition:border-color .2s,background .5s;}input[type="text"].api-input,input[type="password"].api-input{text-align:left;margin-bottom:5px;}input[type="number"]:focus,input[type="text"]:focus,input[type="password"]:focus{outline:none;border-color:var(--accent);}input.parsed{border-color:rgba(0,212,170,.6);background:rgba(0,212,170,.06);}.ug-head{display:grid;grid-template-columns:76px 55px 55px 55px 55px;gap:3px;margin-bottom:4px;font-size:10px;color:var(--muted);font-weight:600;}.ug-row{display:grid;grid-template-columns:76px 55px 55px 55px 55px;gap:3px;margin-bottom:3px;align-items:center;}.ug-row input{padding:4px 4px;font-size:11px;}.ug-lbl{font-size:11px;color:#9aa3b5;}.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}.btn-run{padding:10px;background:var(--accent);color:#000;border:none;border-radius:8px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s;}.btn-run:hover{opacity:.87;}.btn-dl{padding:10px;background:var(--panel);color:var(--text);border:1px solid rgba(0,212,170,.35);border-radius:8px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;}.btn-dl:hover{border-color:var(--accent);color:var(--accent);}/* Results */.rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}.pills{display:flex;gap:6px;}.pill{display:flex;align-items:center;gap:4px;padding:4px 11px;border-radius:7px;font-size:12px;font-weight:600;}.pill-ok{background:rgba(0,212,170,.1);color:var(--ok);border:1px solid rgba(0,212,170,.25);}.pill-diff{background:rgba(255,107,53,.1);color:var(--diff);border:1px solid rgba(255,107,53,.28);}.pill-err{background:rgba(255,71,87,.1);color:var(--err);border:1px solid rgba(255,71,87,.25);}.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;padding:9px 13px;background:var(--panel);border:1px solid var(--border);border-radius:8px;}.li{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);}.ldot{width:8px;height:8px;border-radius:50%;}.ship{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:12px 15px;margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:5px;}.si{font-size:11px;}.si .k{color:var(--muted);}.si .v{font-weight:600;color:var(--text);margin-left:4px;}.ccard{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:11px 15px;margin-bottom:6px;display:grid;grid-template-columns:18px 1fr auto;gap:9px;align-items:start;}.ccard.s-ok{border-left:3px solid var(--ok);}.ccard.s-err{border-left:3px solid var(--err);}.ccard.s-diff{border-left:3px solid var(--diff);}.cicon{font-size:13px;margin-top:1px;}.ctitle{font-size:12.5px;font-weight:600;margin-bottom:2px;}.cdetail{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;line-height:2.0;}.cdetail .ov{color:var(--accent);}.cdetail .dv{color:var(--diff);font-weight:600;}.cdetail .ev{color:var(--err);font-weight:600;}.cdetail .nv{color:#b0b8c8;}.dbadge{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 6px;border-radius:4px;white-space:nowrap;}.db-z{background:rgba(0,212,170,.1);color:var(--ok);}.db-d{background:rgba(255,107,53,.15);color:var(--diff);}.db-w{background:rgba(245,166,35,.15);color:var(--warn);}.db-e{background:rgba(255,71,87,.15);color:var(--err);}h2{font-size:14px;font-weight:600;}
+hr{border:none;border-top:1px solid var(--border);margin:12px 0;}.empty{text-align:center;padding:50px 20px;color:var(--muted);}.empty .ei{font-size:38px;margin-bottom:12px;opacity:.35;}</style></head><body><div class="header">
+  <div class="hicon">⚗️</div>
+  <div><h1>COA Validator</h1><p>Coal Certificate of Analysis — Automated Cross-Validation</p></div>
+  <div class="badge">Powered by KCH ENERGY</div></div><div class="main"><div class="sidebar">
+
+  <div class="api-config">
+    <h3>Google Gemini API Settings</h3>
+    <input type="password" id="apiKeyInput" class="api-input" placeholder="Enter Gemini API Key">
+    <p style="font-size: 10px; color: var(--muted);">Key is saved in your browser locally.</p>
+  </div>
+
+  <div class="slabel" style="margin-top:0">Upload COA PDF</div>
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" id="pdfInput" accept=".pdf" onchange="handlePDF(this.files[0])">
+    <div class="uz-icon">📄</div>
+    <div class="uz-title" id="uzTitle">Click or drag PDF here</div>
+    <div class="uz-sub" id="uzSub">Carsurin COA format supported</div>
+  </div>
+
+  <div class="prog" id="prog">
+    <div class="prog-top"><span id="progLabel">Processing...</span><span id="progPct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+    <div id="progMsg" class="prog-msg ok"></div>
+  </div>
+
+  <div class="slabel">Shipment Info</div>
+  <div class="fgroup">
+    <input type="text" id="vessel" placeholder="Vessel Name" style="text-align:left;width:100%;margin-bottom:5px;">
+    <input type="text" id="cert_no" placeholder="Cert No." style="text-align:left;width:100%;">
+  </div>
+
+  <div class="slabel">Proximate Analysis (ADB)</div>
+  <div class="fgroup">
+    <div class="frow"><span class="flabel">Total Moisture ARB (%)</span><input type="number" id="TM" step="0.01" placeholder="0.00"></div>
+    <div class="frow"><span class="flabel">Moisture ADB (%)</span><input type="number" id="Mad" step="0.01" placeholder="0.00"></div>
+    <div class="frow"><span class="flabel">Ash Content ADB (%)</span><input type="number" id="Aad" step="0.01" placeholder="0.00"></div>
+    <div class="frow"><span class="flabel">Volatile Matter ADB (%)</span><input type="number" id="VMad" step="0.01" placeholder="0.00"></div>
+    <div class="frow"><span class="flabel">Fixed Carbon ADB (%)</span><input type="number" id="FCad" step="0.01" placeholder="0.00"></div>
+  </div>
+
+  <div class="slabel">Calorific Value &amp; Sulphur</div>
+  <div class="fgroup">
+    <div class="frow"><span class="flabel">Sulphur ADB (%)</span><input type="number" id="Sad" step="0.01" placeholder="0.00"></div>
+    <div class="frow"><span class="flabel">Sulphur ARB (%)</span><input type="number" id="Sarb" step="0.01" placeholder="0.00"></div>
+    <div class="frow"><span class="flabel">GCV ADB (kcal/kg)</span><input type="number" id="GCVad" step="1" placeholder="0"></div>
+    <div class="frow"><span class="flabel">GCV ARB (kcal/kg)</span><input type="number" id="GCVarb" step="1" placeholder="0"></div>
+    <div class="frow"><span class="flabel">NCV ARB (kcal/kg)</span><input type="number" id="NCVarb" step="1" placeholder="0"></div>
+  </div>
+
+  <div class="slabel">Ultimate Analysis</div>
+  <div class="fgroup">
+    <div class="ug-head"><span></span><span style="text-align:right">ADB</span><span style="text-align:right">ARB</span><span style="text-align:right">DB</span><span style="text-align:right">DAF</span></div>
+    <div class="ug-row"><span class="ug-lbl">Carbon</span><input type="number" id="C_adb" step="0.01"><input type="number" id="C_arb" step="0.01"><input type="number" id="C_db" step="0.01"><input type="number" id="C_daf" step="0.01"></div>
+    <div class="ug-row"><span class="ug-lbl">Hydrogen</span><input type="number" id="H_adb" step="0.01"><input type="number" id="H_arb" step="0.01"><input type="number" id="H_db" step="0.01"><input type="number" id="H_daf" step="0.01"></div>
+    <div class="ug-row"><span class="ug-lbl">Nitrogen</span><input type="number" id="N_adb" step="0.01"><input type="number" id="N_arb" step="0.01"><input type="number" id="N_db" step="0.01"><input type="number" id="N_daf" step="0.01"></div>
+    <div class="ug-row"><span class="ug-lbl">Sulphur</span><input type="number" id="Su_adb" step="0.01"><input type="number" id="Su_arb" step="0.01"><input type="number" id="Su_db" step="0.01"><input type="number" id="Su_daf" step="0.01"></div>
+    <div class="ug-row"><span class="ug-lbl">Oxygen</span><input type="number" id="O_adb" step="0.01"><input type="number" id="O_arb" step="0.01"><input type="number" id="O_db" step="0.01"><input type="number" id="O_daf" step="0.01"></div>
+  </div>
+
+  <div class="btns">
+    <button class="btn-run" onclick="runValidation()">&#128269; Run Validation</button>
+    <button class="btn-dl" onclick="downloadPDF()">&#8595; Download PDF</button>
+  </div></div><div class="content" id="results">
+  <div class="empty">
+    <div class="ei">📋</div>
+    <p>Setup your Gemini API Key first,<br>then upload a COA PDF to start analysis.</p>
+  </div></div></div><script>
+// --- API KEY STORAGE LOGIC ---
+const apiInput = document.getElementById('apiKeyInput');
+apiInput.value = localStorage.getItem('coa_gemini_key') || '';
+apiInput.addEventListener('change', () => {
+    localStorage.setItem('coa_gemini_key', apiInput.value);
+});
+
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag'); handlePDF(e.dataTransfer.files[0]); });function setProg(pct, label, msg, isErr) {
+  document.getElementById('prog').classList.add('show');
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('progLabel').textContent = label;
+  document.getElementById('progFill').style.width = pct + '%';
+  const el = document.getElementById('progMsg');
+  el.textContent = msg;
+  el.className = 'prog-msg ' + (isErr ? 'er' : 'ok');
+}async function handlePDF(file) {
+  if (!file || !file.name.toLowerCase().endsWith('.pdf')) return;
+
+  const USER_KEY = localStorage.getItem('coa_gemini_key');
+  if (!USER_KEY) {
+    setProg(0, 'Setup Required', 'Please enter your Gemini API Key in the settings first.', true);
+    return;
+  }
+
+  document.querySelectorAll('input[type="number"], input[type="text"]').forEach(el => {
+    el.value = '';
+    el.classList.remove('parsed');
+  });
+  document.getElementById('results').innerHTML = `<div class="empty"><div class="ei">📋</div><p>Processing COA PDF...</p></div>`;
+  lastRes = null;
+
+  document.getElementById('uzTitle').textContent = file.name;
+  document.getElementById('uzSub').textContent = (file.size/1024).toFixed(0) + ' KB';
+  setProg(20, 'Reading PDF...', 'Preparing multi-page PDF document', false);
+
+  try {
+    const base64Pdf = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = error => reject(error);
+      reader.readAsDataURL(file);
+    });
+
+    setProg(50, 'Calling Gemini AI...', 'Scanning all pages for COA data', false);
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${USER_KEY}`;
+    
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [
+            { text: `This is a multi-page PDF document containing various shipment certificates. 
+Find the specific pages titled "CERTIFICATE OF ANALYSIS" and "ADDITIONAL CERTIFICATE OF ANALYSIS".
+Extract ALL numeric values accurately from those analysis tables. Return ONLY a JSON object.
+
+IMPORTANT RULES:
+1. Ignore Draft Survey or Hold Cleanliness pages.
+2. Inherent Moisture is the same as Mad (Moisture ADB).
+3. "Dried Basis" means DB. "Dry Ash Free" means DAF.
+4. Hydrogen: If both "Total Hydrogen" and "Coal Hydrogen" exist, ONLY extract "Coal Hydrogen".
+5. Ultimate Analysis: Extract Carbon, Hydrogen, Nitrogen, Sulphur, Oxygen for ALL available bases. DO NOT miss DB or DAF values.
+6. If a value is not present, use null.
+
+JSON format:
+{"vessel":"name","cert_no":"number","TM":0,"Mad":0,"Aad":0,"VMad":0,"FCad":0,"Sad":0,"Sarb":0,"GCVad":0,"GCVarb":0,"NCVarb":0,"C_adb":0,"C_arb":0,"C_db":0,"C_daf":0,"H_adb":0,"H_arb":0,"H_db":0,"H_daf":0,"N_adb":0,"N_arb":0,"N_db":0,"N_daf":0,"Su_adb":0,"Su_arb":0,"Su_db":0,"Su_daf":0,"O_adb":0,"O_arb":0,"O_db":0,"O_daf":0}` },
+            { inlineData: { mimeType: "application/pdf", data: base64Pdf } } 
+          ]
+        }],
+        generationConfig: { 
+          responseMimeType: "application/json",
+          temperature: 0 
+        }
+      })
+    });
+
+    setProg(80, 'Parsing...', 'Extracting values from response', false);
+
+    const data = await resp.json();
+    if (!resp.ok || data.error) throw new Error(`API Error: ${data.error?.message || 'Unknown Error'}`);
+
+    const raw = data.candidates[0].content.parts[0].text.trim();
+    const parsed = JSON.parse(raw);
+    fillFields(parsed);
+
+    const n = Object.values(parsed).filter(v => v !== null && v !== undefined && v !== '').length;
+    setProg(100, 'Done!', `${n} fields filled — running validation...`, false);
+    
+    setTimeout(() => { document.getElementById('prog').classList.remove('show'); runValidation(); }, 1000);
+
+  } catch(e) {
+    setProg(0, 'Error', e.message, true);
+    console.error(e);
+  }
+}function fillFields(data) {
+  ['vessel','cert_no','TM','Mad','Aad','VMad','FCad','Sad','Sarb','GCVad','GCVarb','NCVarb',
+   'C_adb','C_arb','C_db','C_daf','H_adb','H_arb','H_db','H_daf',
+   'N_adb','N_arb','N_db','N_daf','Su_adb','Su_arb','Su_db','Su_daf',
+   'O_adb','O_arb','O_db','O_daf'].forEach(id => {
+    if (data[id] !== null && data[id] !== undefined && data[id] !== '') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = data[id];
+      el.classList.add('parsed');
+      setTimeout(() => el.classList.remove('parsed'), 3000);
+    }
+  });
+}const gv = id => parseFloat(document.getElementById(id).value) || 0;const fmt = (n, d=2) => Number(n).toFixed(d);function dbadge(diff, thr, unit='', isSum=false) {
+  const a = Math.abs(diff);
+  let cls = 'db-z';
+  if (a < 0.005) cls = 'db-z';
+  else if (isSum && a <= 0.05) cls = 'db-w'; 
+  else if (a <= thr) cls = 'db-d';
+  else cls = 'db-e';
+  return `<span class="dbadge ${cls}">${diff>=0?'+':''}${fmt(diff,2)}${unit}</span>`;
+}function vspan(calc, rep_val, dec=2, thr=0, isSum=false) {
+  const a = Math.abs(calc-rep_val);
+  if (a < 0.005) return `<span class="ov">${fmt(calc,dec)}</span>`;
+  if (isSum && a <= 0.05) return `<span class="ov" style="color:var(--warn)">${fmt(calc,dec)}</span>`;
+  if (a <= thr)  return `<span class="dv">${fmt(calc,dec)}</span>`;
+  return `<span class="ev">${fmt(calc,dec)}</span>`;
+}function getSt(diff, thr) {
+  const a=Math.abs(diff); return a<0.005?'ok':a<=thr?'diff':'err';
+}function getStSum(diff, thr) {
+  const a = Math.abs(diff);
+  if (a <= 0.05) return 'ok';
+  if (a <= thr) return 'diff';
+  return 'err';
+}function mkCard(st, title, detail, badge='') {
+  const ic={ok:'&#9989;',err:'&#10060;',diff:'&#128310;'};
+  return `<div class="ccard s-${st}"><span class="cicon">${ic[st]}</span>
+    <div><div class="ctitle">${title}</div><div class="cdetail">${detail}</div></div>
+    ${badge?`<div>${badge}</div>`:''}
+  </div>`;
+}function preCalculateMissing() {
+  const TM = gv('TM'), Mad = gv('Mad'), Aad = gv('Aad');
+  const f_arb = (100 - TM) / (100 - Mad) || 0;
+  const f_db = 100 / (100 - Mad) || 0;
+  const f_daf = (100 - Mad - Aad) > 0 ? 100 / (100 - Mad - Aad) : 0;
+
+  if(gv('Sad') > 0 && !gv('Su_adb')) { document.getElementById('Su_adb').value = gv('Sad'); document.getElementById('Su_adb').classList.add('parsed'); }
+  if(gv('Su_adb') > 0 && !gv('Sad')) { document.getElementById('Sad').value = gv('Su_adb'); document.getElementById('Sad').classList.add('parsed'); }
+  if(gv('Sarb') > 0 && !gv('Su_arb')) { document.getElementById('Su_arb').value = gv('Sarb'); document.getElementById('Su_arb').classList.add('parsed'); }
+  if(gv('Su_arb') > 0 && !gv('Sarb')) { document.getElementById('Sarb').value = gv('Su_arb'); document.getElementById('Sarb').classList.add('parsed'); }
+
+  if(!gv('GCVad') && gv('C_adb') > 0 && gv('H_adb') > 0 && gv('O_adb') > 0) {
+    const calc_gcv_adb = 80.8 * gv('C_adb') + 344.6 * (gv('H_adb') - gv('O_adb') / 8) + 22.5 * gv('Su_adb');
+    document.getElementById('GCVad').value = Math.round(calc_gcv_adb);
+    document.getElementById('GCVad').classList.add('parsed');
+  }
+
+  if(gv('GCVad') > 0 && !gv('GCVarb')) {
+    document.getElementById('GCVarb').value = Math.round(gv('GCVad') * f_arb);
+    document.getElementById('GCVarb').classList.add('parsed');
+  }
+
+  let H_adb = gv('H_adb');
+  let GCVarb = gv('GCVarb'), NCVarb = gv('NCVarb');
+  if(!H_adb && !gv('H_db') && GCVarb > 0 && NCVarb > 0 && TM > 0) {
+    let Har = (GCVarb - NCVarb) / 51.48; 
+    let H_db = (Har - 0.1119 * TM) * 100 / (100 - TM);
+    H_adb = H_db * (100 - Mad) / 100;
+    if(H_adb > 0) {
+      document.getElementById('H_adb').value = fmt(H_adb, 2);
+      document.getElementById('H_adb').classList.add('parsed');
+    }
+  }
+
+  const isIncl = (gv('C_adb') > 0 && gv('O_adb') > 0) && Math.abs(gv('C_adb') + gv('H_adb') + gv('N_adb') + gv('Su_adb') + gv('O_adb') + Aad - 100) < 0.5;
+
+  // 1단계: DB, DAF, ARB 등 측정된 값들을 모두 기준점인 ADB로 끌어내림
+  ['C','H','N','Su','O'].forEach(el => {
+    let adb = gv(el+'_adb'), arb = gv(el+'_arb'), db = gv(el+'_db'), daf = gv(el+'_daf');
+    let h_m = isIncl ? Math.round(0.1119 * Mad * 100) / 100 : 0;
+    let o_m = isIncl ? Math.round(0.8881 * Mad * 100) / 100 : 0;
+    let m_comp = (el === 'H') ? h_m : (el === 'O') ? o_m : 0;
+    
+    if(!adb) {
+      if(db && f_db) adb = (db / f_db) + m_comp;
+      else if(daf && f_daf) adb = (daf / f_daf) + m_comp;
+      else if(arb && f_arb) adb = (arb / f_arb); 
+      if(adb > 0) {
+        document.getElementById(el+'_adb').value = fmt(adb, 2);
+        document.getElementById(el+'_adb').classList.add('parsed');
+      }
+    }
+  });
+
+  // 2단계: ADB 기준으로 4개가 존재하고 1개가 누락되었을 때 100에서 역산하여 채움 (주로 Oxygen 산출 목적)
+  let adb_ids = ['C_adb', 'H_adb', 'N_adb', 'Su_adb', 'O_adb'];
+  let adb_vals = adb_ids.map(id => gv(id));
+  if(adb_vals.filter(v => v === 0).length === 1) {
+    let sum = adb_vals.reduce((a,b)=>a+b,0);
+    let diff = 100 - Mad - Aad - sum;
+    if(diff < 0 && (100 - Aad - sum) > 0) diff = 100 - Aad - sum; 
+    if(diff > 0) {
+      let tgt = adb_ids[adb_vals.indexOf(0)];
+      document.getElementById(tgt).value = fmt(diff, 2);
+      document.getElementById(tgt).classList.add('parsed');
+    }
+  }
+
+  // 3단계: 방금 완성된 ADB 값을 다시 DB, DAF, ARB로 완벽하게 흩뿌려줌
+  ['C','H','N','Su','O'].forEach(el => {
+    let adb = gv(el+'_adb'), arb = gv(el+'_arb'), db = gv(el+'_db'), daf = gv(el+'_daf');
+    let h_m = isIncl ? Math.round(0.1119 * Mad * 100) / 100 : 0;
+    let o_m = isIncl ? Math.round(0.8881 * Mad * 100) / 100 : 0;
+    let m_comp = (el === 'H') ? h_m : (el === 'O') ? o_m : 0;
+    
+    adb = gv(el+'_adb'); 
+    if(adb > 0) {
+      let pure_adb = adb - m_comp;
+      let val_db = pure_adb * f_db;
+      let val_daf = pure_adb * f_daf;
+      let val_arb = pure_adb * f_arb;
+      if(isIncl) {
+          let tm_comp = (el === 'H') ? 0.1119 * TM : (el === 'O') ? 0.8881 * TM : 0;
+          val_arb += tm_comp;
+      }
+      if(!arb && f_arb) { document.getElementById(el+'_arb').value = fmt(val_arb, 2); document.getElementById(el+'_arb').classList.add('parsed'); }
+      if(!db && f_db)   { document.getElementById(el+'_db').value = fmt(val_db, 2); document.getElementById(el+'_db').classList.add('parsed'); }
+      if(!daf && f_daf && Aad > 0) { document.getElementById(el+'_daf').value = fmt(val_daf, 2); document.getElementById(el+'_daf').classList.add('parsed'); }
+    }
+  });
+
+  if(gv('Su_adb') > 0 && !gv('Sad')) document.getElementById('Sad').value = fmt(gv('Su_adb'), 2);
+  if(gv('Su_arb') > 0 && !gv('Sarb')) document.getElementById('Sarb').value = fmt(gv('Su_arb'), 2);
+}let lastRes = null;function runValidation() {
+  const rep = {};
+  document.querySelectorAll('input[type="number"]').forEach(el => {
+    rep[el.id] = el.value.trim() !== '';
+  });
+
+  preCalculateMissing(); 
+
+  const TM=gv('TM'),Mad=gv('Mad'),Aad=gv('Aad'),VMad=gv('VMad'),FCad=gv('FCad');
+  const Sad=gv('Sad'),Sarb=gv('Sarb'),GCVad=gv('GCVad'),GCVarb=gv('GCVarb'),NCVarb=gv('NCVarb');
+  const C_adb=gv('C_adb'),C_arb=gv('C_arb'),C_db=gv('C_db'),C_daf=gv('C_daf');
+  const H_adb=gv('H_adb'),H_arb=gv('H_arb'),H_db=gv('H_db'),H_daf=gv('H_daf');
+  const N_adb=gv('N_adb'),N_arb=gv('N_arb'),N_db=gv('N_db'),N_daf=gv('N_daf');
+  const Su_adb=gv('Su_adb'),Su_arb=gv('Su_arb'),Su_db=gv('Su_db'),Su_daf=gv('Su_daf');
+  const O_adb=gv('O_adb'),O_arb=gv('O_arb'),O_db=gv('O_db'),O_daf=gv('O_daf');
+  
+  const vessel=document.getElementById('vessel').value||'N/A';
+  const cert_no=document.getElementById('cert_no').value||'';
+  const farb=(100-TM)/(100-Mad), fdb=100/(100-Mad), fdaf=100/(100-Mad-Aad);
+  let cards='',ok=0,err=0,dc=0,rd=[];
+
+  let itemNum = 1;
+
+  function add(st, title, detail, badge='', calcStr='', repStr=''){
+    if(st==='ok') ok++; else if(st==='err') err++; else dc++;
+    const fullTitle = `[${itemNum++}] ${title}`;
+    cards += mkCard(st, fullTitle, detail, badge);
+    rd.push({st, title: fullTitle.replace(/<[^>]+>/g,''), calcStr, repStr});
+  }
+
+  const ps=Mad+Aad+VMad+FCad,pd=ps-100;
+  add(getSt(pd,.1), 'Proximate Analysis Sum (ADB)',
+    `M(${fmt(Mad)}) + Ash(${fmt(Aad)}) + VM(${fmt(VMad)}) + FC(${fmt(FCad)})<br>Calc: ${vspan(ps,100,2,.1)} %&nbsp;&nbsp;Expected: <span class="nv">100.00 %</span>`,
+    dbadge(pd,.1,'%'), fmt(ps,2), '100.00');
+
+  const fc=100-Mad-Aad-VMad,fcd=fc-FCad;
+  add(getSt(fcd,.1), 'Fixed Carbon Check (ADB)',
+    `Calc: 100 - M - Ash - VM = ${vspan(fc,FCad,2,.1)} %<br>Reported: <span class="nv">${fmt(FCad)} %</span>`,
+    dbadge(fcd,.1,'%'), fmt(fc,2), fmt(FCad,2));
+
+  const gc = Math.round(GCVad * farb); 
+  const gd = gc - GCVarb;
+  add(getSt(gd,20), 'GCV Conversion ADB to ARB',
+    `Factor: (100-${TM})/(100-${Mad}) = <span class="ov">${fmt(farb,5)}</span><br>Calc: ${GCVad} x ${fmt(farb,4)} &rarr; ${vspan(gc,GCVarb,0,20)} kcal/kg<br>Reported: <span class="nv">${GCVarb} kcal/kg</span>`,
+    dbadge(gd,20,' kcal/kg'), fmt(gc,0), String(GCVarb));
+
+  const sc=Sad*farb,sd=sc-Sarb;
+  add(getSt(sd,.02), 'Sulphur Conversion ADB to ARB',
+    `Calc: ${Sad} x ${fmt(farb,4)} = ${vspan(sc,Sarb,4,.02)} %<br>Reported: <span class="nv">${Sarb} %</span>`,
+    dbadge(sd,.02,'%'), fmt(sc,4), fmt(Sarb,2));
+
+  // --- NCV (NAR) 정수 완전 일치 검증 로직 시작 ---
+  const Har_cands = [
+    H_db * (100 - TM) / 100 + 0.1119 * TM, 
+    Math.round((H_db * (100 - TM) / 100 + 0.1119 * TM) * 100) / 100 
+  ];
+
+  let ncv_paths = [];
+  const factors = [{n:'ASTM',f:51.48},{n:'ISO(Cv)',f:49.20},{n:'ISO(Cp)',f:50.63},{n:'GB/T',f:50.60}];
+
+  factors.forEach(feat => {
+    Har_cands.forEach(h => {
+      ncv_paths.push({ name: feat.n, val: Math.round(GCVarb - feat.f * h) });
+      ncv_paths.push({ name: feat.n + " (Full)", val: Math.round((GCVad * farb) - feat.f * h) });
+    });
+  });
+
+  if (C_adb > 0 && H_adb > 0) {
+    const t1 = (GCVad * 4.1868);
+    const t2 = 0.01 * 8.3143 * 298.15 * ((H_adb/(2*2.016)) - (O_adb/31.9988) - (N_adb/28.0134));
+    const t3 = 0.01 * 43985 * (H_adb/2.016);
+    const t4 = 0.01 * 43985 * (TM/18.0154);
+    const res2019 = Math.round(((t1 + t2 - t3) * farb - t4) / 4.1868);
+    ncv_paths.push({ name: 'ASTM D5865-19', val: res2019 });
+  }
+
+  const perfectMatch = ncv_paths.find(p => p.val === Math.round(NCVarb));
+  let final_ncv_val, final_ncv_name, ncv_st;
+
+  if (perfectMatch) {
+    final_ncv_val = perfectMatch.val;
+    final_ncv_name = perfectMatch.name;
+    ncv_st = 'ok';
+  } else {
+    ncv_paths.sort((a, b) => Math.abs(a.val - NCVarb) - Math.abs(b.val - NCVarb));
+    final_ncv_val = ncv_paths[0].val;
+    final_ncv_name = ncv_paths[0].name + " (Best Match)";
+    ncv_st = 'diff';
+  }
+  const ncv_diff_val = final_ncv_val - NCVarb;
+  const Har_for_display = Har_cands[0];
+
+  add(ncv_st, 'Net Calorific Value (NAR) Integer Match',
+    `Matched Method: <span class="ov">${final_ncv_name}</span><br>Calc Integer: ${vspan(final_ncv_val, NCVarb, 0, 0)} kcal/kg<br>Reported: <span class="nv">${NCVarb} kcal/kg</span>`,
+    dbadge(ncv_diff_val, 0, ' kcal/kg'), fmt(final_ncv_val, 0), String(NCVarb));
+  // --- NCV (NAR) 검증 로직 끝 ---
+
+  const isIncl = (C_adb > 0 && O_adb > 0) && Math.abs(C_adb + H_adb + N_adb + Su_adb + O_adb + Aad - 100) < 0.5;
+
+  const hasUaAdb = (C_adb > 0 && H_adb > 0 && N_adb > 0 && O_adb > 0);
+  if(hasUaAdb) {
+    const ua_base = C_adb + H_adb + N_adb + Su_adb + O_adb + Aad;
+    const ua_with_m = ua_base + Mad;
+    const use_m = Math.abs(ua_base - 100) > Math.abs(ua_with_m - 100);
+    const ua = use_m ? ua_with_m : ua_base;
+    const ud = ua - 100;
+    
+    const stAdb = getStSum(ud, 0.3);
+    add(stAdb, 'Ultimate Analysis Sum (ADB)',
+      `C+H+N+S+O+Ash${use_m ? '+M' : ' (M implicitly included in O/H)'} = ${vspan(ua,100,2,.3,true)} %&nbsp;&nbsp;Expected: <span class="nv">100.00 %</span>`,
+      dbadge(ud,.3,'%',true), fmt(ua,2), '100.00');
+  }
+
+  const hasUaArb = (C_arb > 0 && H_arb > 0 && N_arb > 0 && O_arb > 0);
+  if(hasUaArb) {
+    const Ash_arb = Aad * farb;
+    const ub_base = C_arb + H_arb + N_arb + Su_arb + O_arb + Ash_arb;
+    const ub_with_tm = ub_base + TM;
+    const use_tm = Math.abs(ub_base - 100) > Math.abs(ub_with_tm - 100);
+    const ub = use_tm ? ub_with_tm : ub_base;
+    const ubd = ub - 100;
+    
+    const stArb = getStSum(ubd, 0.5);
+    add(stArb, 'Ultimate Analysis Sum (ARB)',
+      `C+H+N+S+O+Ash_calc(${fmt(Ash_arb,2)})${use_tm ? '+TM' : ' (TM implicitly included in O/H)'} = ${vspan(ub,100,2,.5,true)} %&nbsp;&nbsp;Expected: <span class="nv">100.00 %</span>`,
+      dbadge(ubd,.5,'%',true), fmt(ub,2), '100.00');
+  }
+
+  const hasUaDb = (C_db > 0 && H_db > 0 && N_db > 0 && O_db > 0);
+  if(hasUaDb) {
+    const Ash_db = Aad * fdb;
+    const ub_db = C_db + H_db + N_db + Su_db + O_db + Ash_db;
+    const ubd_db = ub_db - 100;
+    
+    const stDb = getStSum(ubd_db, 0.3);
+    add(stDb, 'Ultimate Analysis Sum (DB)',
+      `C+H+N+S+O+Ash_calc(${fmt(Ash_db,2)}) = ${vspan(ub_db,100,2,.3,true)} %&nbsp;&nbsp;Expected: <span class="nv">100.00 %</span>`,
+      dbadge(ubd_db,.3,'%',true), fmt(ub_db,2), '100.00');
+  }
+
+  const hasUaDaf = (C_daf > 0 && H_daf > 0 && N_daf > 0 && O_daf > 0);
+  if(hasUaDaf) {
+    const ub_daf = C_daf + H_daf + N_daf + Su_daf + O_daf;
+    const ubd_daf = ub_daf - 100;
+    
+    const stDaf = getStSum(ubd_daf, 0.3);
+    add(stDaf, 'Ultimate Analysis Sum (DAF)',
+      `C+H+N+S+O = ${vspan(ub_daf,100,2,.3,true)} %&nbsp;&nbsp;Expected: <span class="nv">100.00 %</span>`,
+      dbadge(ubd_daf,.3,'%',true), fmt(ub_daf,2), '100.00');
+  }
+
+  let hiddenEvalCount = 0;
+
+  for(const [title, el, dec, thr] of [
+    ['Carbon (C) Conversion ADB to DB / DAF',   'C',  2, .2],
+    ['Hydrogen (H) Conversion ADB to DB / DAF', 'H',  2, .1],
+    ['Nitrogen (N) Conversion ADB to DB / DAF', 'N',  2, .2],
+    ['Sulphur (S) Conversion ADB to DB / DAF',  'Su', 3, .05],
+    ['Oxygen (O) Conversion ADB to DB / DAF',   'O',  2, .2]
+  ]){
+    const adb = gv(el+'_adb'), db = gv(el+'_db'), daf = gv(el+'_daf');
+    const reportedBaseCount = (rep[el+'_adb']?1:0) + (rep[el+'_db']?1:0) + (rep[el+'_daf']?1:0);
+    
+    if(reportedBaseCount >= 2) {
+      let dbc, dac, calcStrHtml_DB, calcStrHtml_DAF;
+      let m_comp = 0;
+      
+      if(isIncl && el === 'H') m_comp = Math.round(0.1119 * Mad * 100) / 100;
+      if(isIncl && el === 'O') m_comp = Math.round(0.8881 * Mad * 100) / 100;
+      
+      const pure_adb = adb - m_comp;
+      dbc = pure_adb * fdb;
+      dac = pure_adb * fdaf;
+      
+      if (m_comp > 0) {
+        calcStrHtml_DB = `(${adb} - ${fmt(m_comp)}) x ${fmt(fdb,4)}`;
+        calcStrHtml_DAF = `(${adb} - ${fmt(m_comp)}) x ${fmt(fdaf,4)}`;
+      } else {
+        calcStrHtml_DB = `${adb} x ${fmt(fdb,4)}`;
+        calcStrHtml_DAF = `${adb} x ${fmt(fdaf,4)}`;
+      }
+
+      const st = (Math.abs(dbc-db)>thr || Math.abs(dac-daf)>thr) ? 'err' :
+                 (Math.abs(dbc-db)>0.02 || Math.abs(dac-daf)>0.02) ? 'diff' : 'ok';
+      
+      if (st !== 'ok') {
+        add(st, title,
+          `DB : ${calcStrHtml_DB} = ${vspan(dbc,db,dec,thr)}&nbsp;&nbsp;Reported: <span class="nv">${db}</span><br>`+
+          `DAF: ${calcStrHtml_DAF} = ${vspan(dac,daf,dec,thr)}&nbsp;&nbsp;Reported: <span class="nv">${daf}</span>`, 
+          '', fmt(dbc,dec)+'/'+fmt(dac,dec), fmt(db,dec)+'/'+fmt(daf,dec));
+      } else {
+        ok++; 
+        hiddenEvalCount++;
+      }
+    }
+  }
+
+  const now=new Date().toLocaleString('en-GB');
+  lastRes={vessel,cert_no,now,ok,err,dc,rd,TM,Mad,Aad,Sarb,GCVad,GCVarb,NCVarb,f_arb:farb,Har:Har_for_display,NCV_calc:final_ncv_val, ncv_name:final_ncv_name, ncv_f_str: '', ncv_f_val: 0};
+
+  let hiddenMsg = hiddenEvalCount > 0 ? ` <span style="text-transform:none; color:var(--accent); font-weight:normal;">(${hiddenEvalCount} Perfect Passes Hidden)</span>` : '';
+
+  document.getElementById('results').innerHTML=`
+    <div class="rh">
+      <div><h2>Validation Results</h2>
+        <p style="color:var(--muted);font-size:11px;margin-top:2px;">${now} · ${vessel} · Cert No. ${cert_no}</p>
+      </div>
+      <div class="pills">
+        <div class="pill pill-ok">&#9989; Pass ${ok}</div>
+        ${dc>0?`<div class="pill pill-diff">&#128310; Diff ${dc}</div>`:''}
+        ${err>0?`<div class="pill pill-err">&#10060; Fail ${err}</div>`:''}
+      </div>
+    </div>
+    <div class="legend">
+      <div class="li"><div class="ldot" style="background:var(--ok)"></div>Calc = Reported</div>
+      <div class="li"><div class="ldot" style="background:var(--warn)"></div>Calc != Reported (<= 0.05% diff, Pass)</div>
+      <div class="li"><div class="ldot" style="background:var(--diff)"></div>Calc != Reported (within tolerance)</div>
+      <div class="li"><div class="ldot" style="background:var(--err)"></div>Exceeds tolerance</div>
+    </div>
+    <div class="ship">
+      <div class="si"><span class="k">Vessel:</span><span class="v">${vessel}</span></div>
+      <div class="si"><span class="k">Cert No.:</span><span class="v">${cert_no}</span></div>
+      <div class="si"><span class="k">GCV (ARB):</span><span class="v">${GCVarb} kcal/kg</span></div>
+      <div class="si"><span class="k">NCV (ARB):</span><span class="v">${NCVarb} kcal/kg</span></div>
+      <div class="si"><span class="k">ARB Factor:</span><span class="v">${fmt(farb,5)}</span></div>
+      <div class="si"><span class="k">Har:</span><span class="v">${fmt(Har_for_display,2)}</span></div>
+    </div>
+    <hr>
+    <div style="font-size:10px;letter-spacing:1px;color:var(--muted);font-weight:600;text-transform:uppercase;margin-bottom:10px;">
+      Check Results — ${ok+err+dc} Evaluated${hiddenMsg}
+    </div>
+    ${cards}
+    <div style="margin-top:16px;padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:8px;font-size:11px;color:var(--muted);line-height:2.0;">
+      <strong style="color:var(--text);">Tolerance Limits</strong><br>
+      Proximate/FC: +/-0.10% · GCV: +/-20 kcal/kg · Sulphur ARB: +/-0.02% · NCV: Integer Match (Strict)<br>
+      Ultimate(ADB): +/-0.30% · Ultimate(ARB): +/-0.50% · DB/DAF: +/-0.20%<br>
+      NCV = GCV - (ASTM/ISO/GB) x Har · ASTM D5865-19 Path included.<br>
+      <span style="color:var(--diff);">DIFF = Calculated differs from reported. Review before sending.</span>
+    </div>`;
+}async function downloadPDF(){
+  if(!lastRes){alert('Please run validation first.');return;}
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'p',unit:'mm',format:'a4'});
+  const W=210,M=16;let y=M;
+  doc.setFillColor(13,15,20);doc.rect(0,0,W,26,'F');
+  doc.setFillColor(0,212,170);doc.rect(0,0,4,26,'F');
+  
+  doc.setTextColor(255,255,255);doc.setFontSize(15);doc.setFont('helvetica','bold');
+  doc.text('COA VALIDATION REPORT',M,11);
+  doc.setFontSize(11);doc.setTextColor(0,212,170);
+  doc.text('KCH ENERGY',W-M,11,{align:'right'});
+
+  doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.setTextColor(140,155,175);
+  doc.text('Coal Certificate of Analysis - Automated Cross-Validation System',M,18);
+  doc.text('Generated: '+lastRes.now,W-M,18,{align:'right'});
+  y=33;
+  
+  doc.setFillColor(22,25,32);doc.setDrawColor(37,42,53);doc.setLineWidth(0.4);
+  doc.roundedRect(M,y,W-M*2,20,2,2,'FD');
+  
+  const sarbVal = lastRes.Sarb ? lastRes.Sarb.toFixed(2) + ' %' : 'N/A';
+  const ashVal = lastRes.Aad ? lastRes.Aad.toFixed(2) + ' %' : 'N/A';
+  
+  [['VESSEL',lastRes.vessel,M+5],
+   ['NCV (ARB)',lastRes.NCVarb+' kcal/kg',M+50],
+   ['SULPHUR (ARB)',sarbVal,M+100],
+   ['ASH (ADB)',ashVal,M+145]
+  ].forEach(([k,v,x])=>{
+    doc.setTextColor(90,96,114);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.text(k,x,y+7);
+    doc.setTextColor(220,224,235);doc.setFontSize(9);doc.setFont('helvetica','bold');doc.text(String(v),x,y+15);
+  });
+  y+=27;
+
+  const jc=lastRes.err>0?[255,71,87]:lastRes.dc>0?[255,107,53]:[0,212,170];
+  doc.setFillColor(...jc.map(c=>Math.round(c*.12)));doc.setDrawColor(...jc);doc.setLineWidth(0.5);
+  doc.roundedRect(M,y,W-M*2,13,2,2,'FD');
+  doc.setTextColor(...jc);doc.setFontSize(10);doc.setFont('helvetica','bold');
+  const total=lastRes.ok+lastRes.err+lastRes.dc;
+  doc.text(lastRes.err>0?`FAILED  -  ${lastRes.err} error(s) detected`
+    :lastRes.dc>0?`CAUTION  -  ${lastRes.dc} item(s): discrepancy found`
+    :`PASSED  -  All ${total} checks verified`,M+5,y+8.5);
+  doc.setTextColor(140,155,175);doc.setFontSize(8);doc.setFont('helvetica','normal');
+  doc.text(`Pass: ${lastRes.ok}  Diff: ${lastRes.dc}  Fail: ${lastRes.err}`,W-M-3,y+8.5,{align:'right'});
+  
+  y+=18;
+  
+  doc.setFillColor(30,34,44);doc.rect(M,y-3,W-M*2,8,'F');
+  doc.setTextColor(80,90,110);doc.setFontSize(7);doc.setFont('helvetica','bold');
+  doc.text('NO.',M+2,y+2);doc.text('Check Item',M+12,y+2);
+  doc.text('Calc',M+100,y+2);doc.text('Reported',M+140,y+2);doc.text('Result',W-M-5,y+2,{align:'right'});
+  doc.setDrawColor(37,42,53);doc.line(M,y+5,W-M,y+5);
+  y+=10;
+  
+  lastRes.rd.forEach((item,i)=>{
+    if(y>268){doc.addPage();y=M;}
+    const sc=item.st==='ok'?[0,212,170]:item.st==='err'?[255,71,87]:[255,107,53];
+    doc.setFillColor(...(i%2===0?[22,25,32]:[25,29,38]));
+    doc.rect(M,y-3.5,W-M*2,9.5,'F');
+    doc.setFillColor(...sc);doc.rect(M,y-3.5,2,9.5,'F');
+    doc.setTextColor(130,140,160);doc.setFontSize(7.5);doc.setFont('helvetica','normal');
+    
+    const numMatch = item.title.match(/\[(\d+)\]/);
+    const itemNumStr = numMatch ? numMatch[1] : String(i+1);
+    doc.text(itemNumStr, M+4, y+2);
+    
+    doc.setTextColor(215,220,232);doc.setFontSize(8);
+    const titleText = item.title.replace(/\[\d+\]\s*/, '');
+    doc.text(titleText.length>55 ? titleText.slice(0,52)+'...' : titleText, M+12, y+2);
+    
+    if(item.calcStr && item.repStr){
+      doc.setTextColor(0,212,170);doc.setFontSize(7.5);doc.text(String(item.calcStr),M+100,y+2);
+      doc.setTextColor(180,185,200);doc.text(String(item.repStr),M+140,y+2);
+    }
+
+    const lb=item.st==='ok'?'PASS':item.st==='err'?'FAIL':'DIFF';
+    doc.setFillColor(...sc.map(c=>Math.round(c*.2)));
+    doc.roundedRect(W-M-13,y-2,11,6,1,1,'F');
+    doc.setTextColor(...sc);doc.setFontSize(7);doc.setFont('helvetica','bold');
+    doc.text(lb,W-M-7.5,y+2,{align:'center'});
+    y+=10.5;
+  });
+  y+=4;if(y>255){doc.addPage();y=M;}
+  doc.setDrawColor(37,42,53);doc.line(M,y,W-M,y);y+=8;
+  doc.setTextColor(90,96,114);doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.text('Key Calculations',M,y);y+=8;
+  
+  [['ARB Factor','(100-'+lastRes.TM+')/(100-'+lastRes.Mad+') = '+lastRes.f_arb.toFixed(6)],
+   ['Har','(Hd x (100-TM)/100) + (0.1119 x TM) = '+lastRes.Har.toFixed(2)],
+   [`NCV Match`,`Method: ${lastRes.ncv_name} | Calc: ${lastRes.NCV_calc} kcal/kg`],
+  ].forEach(([k,v])=>{
+    doc.setFillColor(26,30,40);doc.rect(M,y-3,W-M*2,8,'F');
+    doc.setTextColor(90,96,114);doc.setFontSize(7.5);doc.setFont('helvetica','bold');doc.text(k,M+4,y+2);
+    doc.setTextColor(0,212,170);doc.setFont('helvetica','normal');doc.text(v,M+28,y+2);
+    y+=10;
+  });
+  y+=3;
+  doc.setTextColor(55,62,78);doc.setFontSize(7);
+  doc.text('Tolerance: Proximate/FC +-0.10%  GCV +-20 kcal/kg  S ARB +-0.02%  NCV Strict Integer Match',M,y);y+=5;
+  doc.setTextColor(255,107,53);
+  doc.text('DIFF = Calculated differs from reported. Review before sending to counterparty.',M,y);
+  const pages=doc.getNumberOfPages();
+  for(let p=1;p<=pages;p++){
+    doc.setPage(p);
+    doc.setFillColor(18,21,28);doc.rect(0,284,W,13,'F');
+    doc.setDrawColor(37,42,53);doc.line(0,284,W,284);
+    doc.setTextColor(55,62,78);doc.setFontSize(7.5);
+    doc.text('KCH ENERGY - Automated Coal Quality Verification System',M,291);
+    doc.text('Page '+p+' / '+pages,W-M,291,{align:'right'});
+  }
+  doc.save('COA_Validation_'+lastRes.vessel.replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.pdf');
+}</script></body></html>
